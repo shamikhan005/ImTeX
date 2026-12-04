@@ -1,0 +1,82 @@
+{
+  "model": "qwen/qwen3.8-27b",
+  "scoring": "Manual comparison with images and cases.json; first completed conversion per original image. Compiled with Tectonic in untrusted mode.",
+  "completedImageRequests": 8,
+  "rejectedOutputBudgets": 5,
+  "cases": [
+    {
+      "id": "finite-sum",
+      "response": "finite-sum.json",
+      "imageSha256": "ad593c9b9c54ca03c7fb84ff9239a47f3d47267a9d3448d8c21ddcecbe1926ea",
+      "markdown": "$$\\sum_{k=1}^{n} (2k - 1) = n^2$$",
+      "compiled": true,
+      "sourceMatch": true,
+      "reviewNotesAfterLocalReplay": []
+    },
+    {
+      "id": "piecewise",
+      "response": "piecewise.json",
+      "imageSha256": "9bdae06b0089d81c5b678a5aa07656b06ca2d89c40f4e9eddb6e948fac37c5cd",
+      "markdown": "$$g(x) = \\begin{cases} -x^2 & x < 0 \\\\ x + 1 & x \\geq 0 \\end{cases}$$",
+      "compiled": true,
+      "sourceMatch": true,
+      "reviewNotesAfterLocalReplay": []
+    },
+    {
+      "id": "reciprocal",
+      "response": "reciprocal.json",
+      "imageSha256": "3f0b3aafcc8f9e1e907e4168b0544bcbad38ee57b714d13dd40d8bd88770c4cf",
+      "markdown": "$$f^{-1}(x) = \\frac{1}{f(x)}$$",
+      "compiled": true,
+      "sourceMatch": true,
+      "reviewNotesAfterLocalReplay": []
+    },
+    {
+      "id": "nested-fraction",
+      "response": "nested-fraction.json",
+      "imageSha256": "baa0d20661391217e08a4886b3513fbadbebf06f3904fa8591c46cfeef5bf03c",
+      "markdown": "$$X_i = 1 - \\frac{1}{e^{-\\frac{x_i - w_i}{\\varepsilon}}}$$",
+      "compiled": true,
+      "sourceMatch": false,
+      "reviewNotesAfterLocalReplay": [
+        "Compare the extent of each fraction bar, the signs, and the raised marks with the handwriting."
+      ]
+    },
+    {
+      "id": "signed-matrix",
+      "response": "signed-matrix.json",
+      "imageSha256": "b63a278e3db8a533f1e206a7c005f131ded0498bfc0afe55b3ede8ee798ce611",
+      "markdown": "$$A = \\begin{bmatrix} 0 & -1 & 12 \\\\ -10 & 2 & 1 \\end{bmatrix}$$",
+      "compiled": true,
+      "sourceMatch": true,
+      "reviewNotesAfterLocalReplay": []
+    },
+    {
+      "id": "augmented-matrix",
+      "response": "augmented-matrix.json",
+      "imageSha256": "cdb55a1f73ea9f7a946153ede3e5efa6da1e07b65a791b1fbdb90312b3eb7d72",
+      "markdown": "$$\\left[\\begin{array}{ccc|c} 1 & 0 & -2 & 3 \\\\ 0 & 1 & 4 & -1 \\\\ 0 & 0 & 0 & 0 \\end{array}\\right]$$",
+      "compiled": true,
+      "sourceMatch": true,
+      "reviewNotesAfterLocalReplay": []
+    },
+    {
+      "id": "decimal-table",
+      "response": "decimal-table.json",
+      "imageSha256": "73f221ebdd8a9bd39a4c85a46513b9f2bf80cb46d9cd306055fc771fecb6c23a",
+      "markdown": "| Run | $\\Delta t$ (s) | Error (%) |\n| :---: | :---: | :---: |\n| A | 0.05 | $-1.2$ |\n| B | 0.50 | $+1.2$ |",
+      "compiled": true,
+      "sourceMatch": true,
+      "reviewNotesAfterLocalReplay": []
+    },
+    {
+      "id": "grouped-table",
+      "response": "grouped-table.json",
+      "imageSha256": "e6d679eae62450ccf012e8c616207db968cbcd80438107931950387882f67c86",
+      "markdown": "| Trial | Voltage (V) |  |\n|  | Before | After |\n|---|---|---|\n| A | 3.30 |  |\n| B | 0.00 | 3.03 |",
+      "compiled": true,
+      "sourceMatch": true,
+      "reviewNotesAfterLocalReplay": []
+    }
+  ]
+}

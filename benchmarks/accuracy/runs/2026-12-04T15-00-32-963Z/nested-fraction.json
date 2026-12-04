@@ -1,0 +1,23 @@
+{
+  "status": 200,
+  "elapsedMs": 4079,
+  "response": {
+    "latexDocument": "\\documentclass{article}\n\\usepackage[utf8]{inputenc}\n\\usepackage{hyperref}\n\\usepackage{amsmath}\n\\usepackage{amsfonts}\n\\usepackage{amssymb}\n\\usepackage{geometry}\n\\geometry{margin=1in}\n\n\\begin{document}\n$$X_i = \\frac{1}{1 - e^{-\\frac{x_i - w_i}{k}}}$$\n\\end{document}",
+    "structureMetadata": {
+      "hasTables": false,
+      "hasEquations": true,
+      "hasLists": false,
+      "layout": "simple",
+      "documentType": "equation"
+    },
+    "documentType": "equation",
+    "reviewNotes": [
+      "Exponent denominator (under x_i - w_i) is a cursive glyph that could be read as k or ε.",
+      "Second variable in the exponent numerator (after the minus sign) reads as w_i but the looped form could be u_i."
+    ],
+    "processingDetails": {
+      "documentTypeHint": "auto",
+      "processingTime": "2026-12-04T15:02:11.490Z"
+    }
+  }
+}

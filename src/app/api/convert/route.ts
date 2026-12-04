@@ -1,85 +1,39 @@
 import { NextResponse } from "next/server";
-import { uploadLocalFiletoCloudinary } from "@/app/lib/cloudinary/uploadImage";
-import { processMistralOCR } from "@/app/lib/mistral/client";
+import { ConversionError } from "@/app/lib/groq/client";
+import { imageTypes, maxImageBytes } from "@/app/lib/ocr/image";
+import { processImage } from "@/app/lib/ocr/processImage";
 
 export const maxDuration = 60;
 
-const requiredEnvVars = [
-  'CLOUDINARY_CLOUD_NAME',
-  'CLOUDINARY_API_KEY',
-  'CLOUDINARY_API_SECRET',
-  'MISTRAL_API_KEY',
-  'GEMINI_API_KEY'
-];
-
-for (const envVar of requiredEnvVars) {
-  if (!process.env[envVar]) {
-    console.warn(`Warning: ${envVar} is not set. Some functionality may not work.`);
-  }
-}
-
 export async function POST(request: Request) {
+  let form: FormData;
   try {
-    const formData = await request.formData();
-    const file = formData.get("image") as File;
-
-    if (!file) {
-      return NextResponse.json({ error: "No image provided" }, { status: 400 });
-    }
-
-    if (!file.type.startsWith("image/")) {
-      return NextResponse.json(
-        { error: "Invalid file type. Only images accepted" },
-        { status: 415 }
-      );
-    }
-
-    const documentTypeHint = formData.get("documentType") as string || "auto";
-
-    console.log("Uploading image to Cloudinary...");
-    const imageUrl = await uploadLocalFiletoCloudinary(file);
-
-    console.log("Processing with Mistral OCR...");
-    const result = await processMistralOCR(imageUrl, documentTypeHint);
-
+    form = await request.formData();
+  } catch {
+    return NextResponse.json({ error: "Expected a multipart image upload." }, { status: 400 });
+  }
+  const file = form.get("image");
+  if (!file || typeof file === "string" || !file.size) {
+    return NextResponse.json({ error: "Choose a nonempty image." }, { status: 400 });
+  }
+  if (!imageTypes.includes(file.type)) {
+    return NextResponse.json({ error: "Choose a PNG, JPEG, or WebP image." }, { status: 415 });
+  }
+  if (file.size > maxImageBytes) {
+    return NextResponse.json({ error: "Choose an image of 14 MiB or smaller." }, { status: 413 });
+  }
+  const hint = form.get("documentType");
+  const documentTypeHint = typeof hint === "string" && hint ? hint : "auto";
+  try {
+    const result = await processImage(file, documentTypeHint);
     return NextResponse.json({
-      latexDocument: result.latexDocument,
-      structureMetadata: result.structureMetadata,
-      confidence: result.confidence,
-      documentType: determineDocumentType(result.structureMetadata),
-      processingDetails: {
-        imageUrl: imageUrl,
-        documentTypeHint: documentTypeHint,
-        processingTime: new Date().toISOString(),
-      },
+      ...result,
+      processingDetails: { documentTypeHint, processingTime: new Date().toISOString() },
     });
-  } catch (error: any) {
-    console.error("OCR processing error:", error);
-    return NextResponse.json(
-      { error: error.message || "Failed to process image" },
-      { status: 500 }
-    );
+  } catch (error) {
+    if (error instanceof ConversionError) {
+      return NextResponse.json({ error: error.message }, { status: error.status });
+    }
+    return NextResponse.json({ error: "Image conversion failed." }, { status: 500 });
   }
-}
-
-function determineDocumentType(structureMetadata: any): string {
-  if (!structureMetadata) return "unknown";
-
-  if (
-    structureMetadata.layout === "complex" &&
-    structureMetadata.hasLists &&
-    !structureMetadata.hasEquations
-  ) {
-    return "resume";
-  }
-
-  if (structureMetadata.hasEquations) {
-    return "equation";
-  }
-
-  if (structureMetadata.hasTables && !structureMetadata.hasEquations) {
-    return "table";
-  }
-
-  return "general";
 }

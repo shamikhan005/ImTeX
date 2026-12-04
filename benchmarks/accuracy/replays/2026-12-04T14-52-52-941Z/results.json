@@ -1,0 +1,37 @@
+{
+  "model": "qwen/qwen3.8-27b",
+  "cases": [
+    {
+      "id": "finite-sum",
+      "compiled": true
+    },
+    {
+      "id": "piecewise",
+      "compiled": true
+    },
+    {
+      "id": "reciprocal",
+      "compiled": true
+    },
+    {
+      "id": "nested-fraction",
+      "compiled": true
+    },
+    {
+      "id": "signed-matrix",
+      "compiled": true
+    },
+    {
+      "id": "augmented-matrix",
+      "compiled": true
+    },
+    {
+      "id": "decimal-table",
+      "compiled": true
+    },
+    {
+      "id": "grouped-table",
+      "compiled": true
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "status": 200,
+  "elapsedMs": 1127,
+  "response": {
+    "latexDocument": "\\documentclass{article}\n\\usepackage[utf8]{inputenc}\n\\usepackage{hyperref}\n\\usepackage{amsmath}\n\\usepackage{amsfonts}\n\\usepackage{amssymb}\n\\usepackage{geometry}\n\\geometry{margin=1in}\n\\usepackage{booktabs}\n\\usepackage{tabularx}\n\\usepackage{longtable}\n\n\\usepackage{multirow}\n\\begin{document}\n\\begin{center}\n\\begin{tabular}{lll}\n\\toprule\n\\multirow{2}{*}{Trial} & \\multicolumn{2}{c}{Voltage (V)} \\\\\n & Before & After \\\\\n\\midrule\nA & 3.30 &  \\\\\nB & 0.00 & 3.03 \\\\\n\\bottomrule\n\\end{tabular}\n\\end{center}\n\\end{document}",
+    "structureMetadata": {
+      "hasTables": true,
+      "hasEquations": false,
+      "hasLists": false,
+      "layout": "simple",
+      "documentType": "table"
+    },
+    "documentType": "table",
+    "reviewNotes": [],
+    "processingDetails": {
+      "documentTypeHint": "auto",
+      "processingTime": "2026-12-04T15:11:51.539Z"
+    }
+  }
+}

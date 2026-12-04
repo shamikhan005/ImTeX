@@ -1,0 +1,111 @@
+.workflow {
+  padding-block: 34px 38px;
+  scroll-margin-top: 16px;
+}
+
+.heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 15px;
+}
+
+.heading h2 { font-size: 23px; line-height: 1.25; font-weight: 550; letter-spacing: -.04em; }
+.heading code { color: var(--quiet); font: 12px var(--mono); }
+
+.flow {
+  --wire-width: clamp(32px, 4vw, 68px);
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--wire-width);
+  align-items: center;
+  list-style: none;
+  margin: 0;
+  padding: 20px clamp(14px, 2vw, 28px);
+  border: 1px solid #33352e;
+  border-radius: 11px;
+  background: radial-gradient(#bebda212 .8px, transparent .9px) 0 0 / 12px 12px, #171815;
+}
+
+.flow li { min-width: 0; position: relative; }
+.flow h3 { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 550; color: #e1e1d8; }
+.flow h3 svg { color: #bebba9; flex-shrink: 0; }
+.flow p { margin-top: 5px; color: var(--muted); font-size: 13px; line-height: 1.45; }
+.node, .routes > div { background: #20211e; border: 1px solid #42443a; border-radius: 7px; }
+.node { padding: 13px 15px; }
+.routes { display: grid; gap: 8px; }
+.routes > div { display: grid; align-content: center; min-height: 53px; padding: 7px 13px; }
+.routes h3 { font: 13px var(--mono); }
+.routes p { font-size: 12px; margin-top: 2px; }
+
+.wire {
+  position: absolute;
+  left: 100%;
+  top: 50%;
+  transform: translateY(-50%);
+  width: var(--wire-width);
+  height: 114px;
+  fill: none;
+  stroke: #757765;
+  pointer-events: none;
+}
+.wire path { vector-effect: non-scaling-stroke; }
+.alternate { stroke-dasharray: 3 3; }
+.packet {
+  stroke: #c7ad76;
+  stroke-width: 2.6px;
+  stroke-linecap: round;
+  stroke-dasharray: 5 105;
+  opacity: 0;
+  animation: travel 8s linear infinite;
+}
+.flow li:nth-child(2) .packet { animation-delay: 1.6s; }
+.flow li:nth-child(3) .packet { animation-delay: 3.2s; }
+@keyframes travel {
+  0% { stroke-dashoffset: 5; opacity: 0; }
+  3% { opacity: .85; }
+  16% { opacity: .85; }
+  20%, 100% { stroke-dashoffset: -100; opacity: 0; }
+}
+
+.details { margin-top: 10px; scroll-margin-block: 12px; font-size: 13px; color: var(--muted); }
+.details summary { display: flex; align-items: center; gap: 7px; cursor: pointer; width: fit-content; padding: 7px 0; list-style: none; }
+.details summary::-webkit-details-marker { display: none; }
+.details summary svg { color: var(--quiet); transition: transform .18s ease; }
+.details[open] summary svg { transform: rotate(180deg); }
+.details summary:hover { color: var(--ink); }
+.routeList { max-width: 710px; margin: 3px 0 0; }
+.routeRow { display: grid; grid-template-columns: 155px 1fr; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); }
+.routeRow dt, .routeRow strong { font-weight: 550; color: var(--ink); }
+.routeRow dd { display: grid; grid-template-columns: 32px 1fr; align-items: baseline; column-gap: 12px; margin: 0; }
+.routeRow strong { font: 12px/1.65 var(--mono); }
+.routeDetail { grid-column: 2; line-height: 1.5; }
+.routeLine { position: relative; align-self: start; height: 1px; margin-top: 10px; background: #616153; }
+.routeLine::after { content: ""; position: absolute; right: 0; top: -2px; width: 5px; height: 5px; border-top: 1px solid #898979; border-right: 1px solid #898979; transform: rotate(45deg); }
+@media (prefers-reduced-motion: no-preference) {
+  .details[open] .routeLine::before { content: ""; position: absolute; top: -1px; width: 4px; height: 3px; border-radius: 2px; background: var(--gold); opacity: 0; animation: routePulse .65s ease-out both; }
+  .routeRow:nth-child(2) .routeLine::before { animation-delay: .14s; }
+  .routeRow:nth-child(3) .routeLine::before { animation-delay: .28s; }
+  @keyframes routePulse { 0% { left: 0; opacity: 0; } 18%, 75% { opacity: .9; } 100% { left: calc(100% - 4px); opacity: 0; } }
+}
+
+@media (max-width: 800px) {
+  .flow { grid-template-columns: minmax(0, 1fr); gap: 24px; padding: 16px; }
+  .node { padding: 11px 13px; }
+  .routes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .routes > div { min-height: 58px; }
+  .wire { top: 100%; left: 0; transform: none; width: 100%; height: 24px; }
+  .wire g { transform: matrix(0, 1, 1, 0, 0, 0); }
+}
+@media (max-width: 540px) {
+  .workflow { padding-block: 27px; }
+  .heading code { font-size: 11px; }
+  .flow { padding: 12px; }
+  .routeRow { grid-template-columns: minmax(0, .85fr) minmax(0, 1.5fr); gap: 8px; }
+  .routeRow dd { grid-template-columns: 16px 1fr; column-gap: 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .packet { animation: none; }
+  .details summary svg { transition: none; }
+}

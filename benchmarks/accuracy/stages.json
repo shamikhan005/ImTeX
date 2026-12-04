@@ -1,0 +1,55 @@
+{
+  "model": "qwen/qwen3.8-27b",
+  "date": "2026-12-04",
+  "documentTypeHint": "auto",
+  "cases": [
+    {
+      "id": "finite-sum",
+      "transcription": "$$\\sum_{k=1}^{n} (2k - 1) = n^2$$",
+      "formatterOutput": "$$\\sum_{k=1}^{n} (2k - 1) = n^2$$",
+      "apiResult": "runs/2026-12-04T10-05-51-274Z/finite-sum.json"
+    },
+    {
+      "id": "piecewise",
+      "transcription": "$$g(x) = \\begin{cases} -x^2 & x < 0 \\\\ x + 1 & x \\ge 0 \\end{cases}$$",
+      "formatterOutput": "$$g(x) = \\begin{cases} -x^2 & x < 0 \\ x + 1 & x \\ge 0 \\end{cases}$$",
+      "apiResult": "runs/2026-12-04T10-05-51-274Z/piecewise.json"
+    },
+    {
+      "id": "reciprocal",
+      "transcription": "$$ f^{-1}(x) = \\frac{1}{f(x)} $$",
+      "formatterOutput": "$$ f^{-1}(x) = \\frac{1}{f(x)} $$",
+      "apiResult": "runs/2026-12-04T10-06-42-921Z/reciprocal.json"
+    },
+    {
+      "id": "nested-fraction",
+      "transcription": "$$X_i = \\frac{1}{1 - e^{-\\frac{X_i - \\mu_i}{\\varepsilon}}}$$",
+      "formatterOutput": "\\[\nX_i = \\frac{1}{1 - e^{-\\frac{X_i - \\mu_i}{\\varepsilon}}}\n\\]",
+      "apiResult": "runs/2026-12-04T10-06-42-921Z/nested-fraction.json"
+    },
+    {
+      "id": "signed-matrix",
+      "transcription": "A = $$\\begin{bmatrix} 0 & -1 & 12 \\\\ -10 & 2 & 1 \\end{bmatrix}$$\n\nA",
+      "formatterOutput": "$A = \\begin{bmatrix} 0 & -1 & 12 \\\\ -10 & 2 & 1 \\end{bmatrix}$\n\n$A$",
+      "apiResult": "runs/2026-12-04T10-06-42-921Z/signed-matrix.json"
+    },
+    {
+      "id": "augmented-matrix",
+      "transcription": "$$\\left[\\begin{array}{ccc|c} 1 & 0 & -2 & 3 \\\\ 0 & 1 & 4 & -1 \\\\ 0 & 0 & 0 & 0 \\end{array}\\right]$$",
+      "formatterOutput": "\\[\n\\left[\\begin{array}{ccc|c}\n1 & 0 & -2 & 3 \\\\\n0 & 1 & 4 & -1 \\\\\n0 & 0 & 0 & 0\n\\end{array}\\right]\n\\]",
+      "apiResult": "runs/2026-12-04T10-06-42-921Z/augmented-matrix.json"
+    },
+    {
+      "id": "decimal-table",
+      "transcription": "| Run | $\\Delta t$ (s) | Error (%) |\n| :---: | :---: | :---: |\n| A | 0.05 | -1.2 |\n| B | 0.50 | +1.2 |",
+      "formatterOutput": "```latex\n\\begin{table}[htbp]\n\\centering\n\\caption{Summary of run parameters and error}\n\\begin{tabular}{ccc}\n\\toprule\n\\textbf{Run} & $\\Delta t$ (s) & \\textbf{Error (\\%)} \\\\\n\\midrule\nA & 0.05 & -1.2 \\\\\nB & 0.50 & +1.2 \\\\\n\\bottomrule\n\\end{tabular}\n\\end{table}\n```",
+      "apiResult": "runs/2026-12-04T10-06-42-921Z/decimal-table.json"
+    },
+    {
+      "id": "grouped-table",
+      "transcription": "| Trial | Voltage (V) | | | | --------------------- |\n| | **Before** | **After** |\n|-------|------------|-----------|\n| A | 3.30 | |\n| B | 0.00 | 3.03 |",
+      "formatterOutput": "\\begin{table}[h]\n\\centering\n\\begin{tabular}{l c c}\n\\toprule\n\\multirow{2}{*}{Trial} & \\multicolumn{2}{c}{Voltage (V)} \\\\\n\\cmidrule(lr){2-3}\n& Before & After \\\\\n\\midrule\nA & 3.30 & \\\\\nB & 0.00 & 3.03 \\\\\n\\bottomrule\n\\end{tabular}\n\\end{table}",
+      "apiResult": "runs/2026-12-04T10-06-42-921Z/grouped-table.json"
+    }
+  ]
+}

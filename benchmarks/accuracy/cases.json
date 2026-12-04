@@ -1,0 +1,89 @@
+[
+  {
+    "id": "finite-sum",
+    "category": "equation",
+    "image": "images/finite-sum.png",
+    "expected": "\\sum_{k=1}^{n} (2k-1)=n^2"
+  },
+  {
+    "id": "piecewise",
+    "category": "equation",
+    "image": "images/piecewise.png",
+    "expected": "g(x)=\\begin{cases}-x^2 & x<0 \\\\ x+1 & x\\geq 0\\end{cases}"
+  },
+  {
+    "id": "reciprocal",
+    "category": "handwritten fraction",
+    "image": "images/reciprocal.png",
+    "expected": "f^{-1}(x)=\\frac{1}{f(x)}",
+    "mathWritingTestId": "0333d9584ff7c0d0"
+  },
+  {
+    "id": "nested-fraction",
+    "category": "handwritten fraction",
+    "image": "images/nested-fraction.png",
+    "expected": "x_{i}^{\\prime}\\equiv\\frac{1}{1+e^{-\\frac{x_{i}-\\mu_{i}}{\\sigma_{i}}}}",
+    "mathWritingTestId": "010d0f9e951a7a44"
+  },
+  {
+    "id": "signed-matrix",
+    "category": "matrix",
+    "image": "images/signed-matrix.png",
+    "expected": "A=\\begin{bmatrix}0&-1&12\\\\-10&2&1\\end{bmatrix}"
+  },
+  {
+    "id": "augmented-matrix",
+    "category": "matrix",
+    "image": "images/augmented-matrix.png",
+    "expected": "\\left[\\begin{array}{rrr|r}1&0&-2&3\\\\0&1&4&-1\\\\0&0&0&0\\end{array}\\right]"
+  },
+  {
+    "id": "decimal-table",
+    "category": "table",
+    "image": "images/decimal-table.png",
+    "expected": [
+      [
+        "Run",
+        "Δt (s)",
+        "Error (%)"
+      ],
+      [
+        "A",
+        "0.05",
+        "−1.2"
+      ],
+      [
+        "B",
+        "0.50",
+        "+1.2"
+      ]
+    ]
+  },
+  {
+    "id": "grouped-table",
+    "category": "table",
+    "image": "images/grouped-table.png",
+    "expected": [
+      [
+        "Trial",
+        "Voltage (V)"
+      ],
+      [
+        "",
+        "Before",
+        "After"
+      ],
+      [
+        "A",
+        "3.30",
+        ""
+      ],
+      [
+        "B",
+        "0.00",
+        "3.03"
+      ]
+    ],
+    "structure": "Trial spans two header rows. Voltage (V) spans Before and After. A / After is blank."
+  }
+]

@@ -1,0 +1,19 @@
+{
+  "status": 200,
+  "elapsedMs": 1066,
+  "response": {
+    "latexDocument": "\\documentclass{article}\n\\usepackage[utf8]{inputenc}\n\\usepackage{hyperref}\n\\usepackage{amsmath}\n\\usepackage{amsfonts}\n\\usepackage{amssymb}\n\\usepackage{geometry}\n\\geometry{margin=1in}\n\\usepackage{booktabs}\n\\usepackage{tabularx}\n\\usepackage{longtable}\n\n\\begin{document}\n\\begin{table}[htbp]\n\\centering\n\\caption{Summary of run parameters and error}\n\\begin{tabular}{ccc}\n\\toprule\n\\textbf{Run} & $\\Delta t$ (s) & \\textbf{Error (\\%)} \\\\\n\\midrule\nA & 0.05 & -1.2 \\\\\nB & 0.50 & +1.2 \\\\\n\\bottomrule\n\\end{tabular}\n\\end{table}\n\\end{document}",
+    "structureMetadata": {
+      "hasTables": true,
+      "hasEquations": true,
+      "hasLists": false,
+      "layout": "simple",
+      "documentType": "table"
+    },
+    "documentType": "table",
+    "processingDetails": {
+      "documentTypeHint": "auto",
+      "processingTime": "2026-12-04T10:08:46.746Z"
+    }
+  }
+}

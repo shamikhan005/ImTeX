@@ -1,0 +1,7 @@
+{
+  "status": 429,
+  "elapsedMs": 80,
+  "response": {
+    "error": "Groq's usage limit was reached during image transcription. Try again after the limit resets."
+  }
+}

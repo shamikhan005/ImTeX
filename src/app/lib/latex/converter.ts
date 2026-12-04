@@ -1,10 +1,9 @@
-import { exec } from "child_process";
-import { writeFile, unlink } from "fs/promises";
-import { tmpdir } from "os";
-import { join } from "path";
-import { GoogleGenerativeAI } from "@google/generative-ai";
+import { execFile } from "child_process";
+import { ConversionError, generateText } from "../groq/client";
+import { completePreamble, filterCaptions, protectMath } from "./fidelity";
+import { renderPipeTable } from "./pipeTable";
 
-interface DocumentStructure {
+export interface DocumentStructure {
   hasTables: boolean;
   hasEquations: boolean;
   hasLists: boolean;
@@ -14,9 +13,6 @@ interface DocumentStructure {
   layout?: string;
   documentType?: string;
 }
-
-const geminiApiKey = process.env.GEMINI_API_KEY || "";
-const genAI = new GoogleGenerativeAI(geminiApiKey);
 
 function removeImageReferences(latex: string): string {
   latex = latex.replace(
@@ -49,18 +45,6 @@ function removeImageReferences(latex: string): string {
   return latex;
 }
 
-function enhanceChineseTextHandling(markdown: string): string {
-  const hasChinese = /[\u4e00-\u9fff]/.test(markdown);
-
-  if (hasChinese) {
-    const chineseHint =
-      "\n\n[CHINESE_TEXT_PRESENT: This content contains Chinese characters that must be properly formatted in LaTeX]\n\n";
-    return chineseHint + markdown;
-  }
-
-  return markdown;
-}
-
 const isServerless = !!(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME || process.env.NETLIFY);
 
 export async function convertMarkdownToLatex(
@@ -69,148 +53,37 @@ export async function convertMarkdownToLatex(
     hasTables: false,
     hasEquations: false,
     hasLists: false,
+    layout: "simple",
   }
 ): Promise<string> {
-  try {
-    let enhancedMarkdown = enhanceChineseTextHandling(markdown);
-
-    if (structureMetadata.documentType === "resume") {
-      const latexContent = await convertWithGemini(enhancedMarkdown, "resume");
-      const enhancedLatex = enhanceResumeLatex(latexContent);
-      return removeImageReferences(enhancedLatex);
-    }
-
-    if (structureMetadata.hasEquations) {
-      const latexContent = await convertWithGemini(
-        enhancedMarkdown,
-        "equation"
-      );
-      const cleanedLatex = removeImageReferences(latexContent);
-      const finalLatex = generateLatexDocument(cleanedLatex, structureMetadata);
-      return finalLatex;
-    }
-
-    if (structureMetadata.hasTables) {
-      const latexContent = await convertWithGemini(enhancedMarkdown, "table");
-      const cleanedLatex = removeImageReferences(latexContent);
-      const finalLatex = generateLatexDocument(cleanedLatex, structureMetadata);
-      return finalLatex;
-    }
-
-    if (structureMetadata.hasTables) {
-      enhancedMarkdown = enhanceMarkdownTables(enhancedMarkdown);
-    }
-
-    if (structureMetadata.hasEquations) {
-      enhancedMarkdown = enhanceMarkdownEquations(enhancedMarkdown);
-    }
-
-    if (isServerless) {
-      const latexContent = await convertWithGemini(enhancedMarkdown, "general");
-      const cleanedLatex = removeImageReferences(latexContent);
-      const finalLatex = generateLatexDocument(cleanedLatex, structureMetadata);
-      return finalLatex;
-    }
-
-    try {
-      const latexContent = await convertWithPandoc(enhancedMarkdown);
-      const cleanedLatex = removeImageReferences(latexContent);
-      const finalLatex = generateLatexDocument(cleanedLatex, structureMetadata);
-      return finalLatex;
-    } catch (pandocError) {
-      console.log(
-        "Pandoc conversion failed, falling back to Gemini AI:",
-        pandocError
-      );
-      const latexContent = await convertWithGemini(enhancedMarkdown, "general");
-      const cleanedLatex = removeImageReferences(latexContent);
-      const finalLatex = generateLatexDocument(cleanedLatex, structureMetadata);
-      return finalLatex;
-    }
-  } catch (error) {
-    console.error("Error in LaTeX conversion:", error);
-    return "\\documentclass{article}\\begin{document}Conversion failed\\end{document}";
+  const documentType = structureMetadata.documentType || "general";
+  const math = protectMath(markdown);
+  if (math.mathOnly && documentType !== "resume") {
+    return generateLatexDocument(removeImageReferences(markdown), structureMetadata);
   }
+  if (documentType === "table") {
+    const table = renderPipeTable(math.masked);
+    if (table) return generateLatexDocument(removeImageReferences(math.restore(table)), structureMetadata);
+  }
+  if (documentType === "general" && !isServerless) {
+    try {
+      return await convertWithPandoc(markdown);
+    } catch {
+      // A missing or failed local Pandoc binary uses the same model route as serverless.
+    }
+  }
+  const response = await generateText(createConversionPrompt(math.masked, documentType));
+  const latex = removeImageReferences(extractLatexFromResponse(response));
+  const documentBody = latex.match(/\\begin\{document\}([\s\S]*?)\\end\{document\}/)?.[1] ?? latex;
+  if (!documentBody.trim()) throw new ConversionError("Groq returned empty LaTeX.", 502);
+  const body = removeImageReferences(math.restore(filterCaptions(documentBody, math.masked))).trim();
+  if (!body) throw new ConversionError("Groq returned empty LaTeX.", 502);
+  return documentType === "resume"
+    ? applyResumeTemplate(body)
+    : generateLatexDocument(body, structureMetadata);
 }
 
-async function convertWithGemini(
-  markdown: string,
-  documentType: string
-): Promise<string> {
-  try {
-    console.log(`Converting ${documentType} with Gemini AI...`);
-
-    const prompt = createGeminiPrompt(markdown, documentType);
-
-    const generationConfig = {
-      temperature: 0.2,
-      topP: 0.8,
-      topK: 40,
-      maxOutputTokens: 8000,
-    };
-
-    try {
-      const model = genAI.getGenerativeModel({
-        model: "gemini-2.5-flash",
-        generationConfig,
-      });
-
-      const chat = model.startChat({
-        history: [
-          {
-            role: "user",
-            parts: [
-              {
-                text: "You are a LaTeX expert. You will be converting markdown to LaTeX with perfect formatting and structure.",
-              },
-            ],
-          },
-          {
-            role: "model",
-            parts: [
-              {
-                text: "I'll convert markdown to LaTeX with precise formatting, following best practices for document structure, mathematical notation, tables, and typography. I'll ensure the output is clean, compilable, and professionally formatted.",
-              },
-            ],
-          },
-        ],
-      });
-
-      const result = await chat.sendMessage(prompt);
-      const responseText = result.response.text();
-
-      const latexContent = extractLatexFromResponse(responseText);
-
-      console.log("Gemini 2.0 Flash conversion successful");
-      return latexContent;
-    } catch (primaryError) {
-      console.warn(
-        "Primary model failed, trying fallback model:",
-        primaryError
-      );
-
-      const fallbackModel = genAI.getGenerativeModel({
-        model: "gemini-1.5-pro",
-        generationConfig,
-      });
-
-      const fallbackResult = await fallbackModel.generateContent(prompt);
-      const fallbackResponse = await fallbackResult.response;
-      const fallbackResponseText = fallbackResponse.text();
-
-      const fallbackLatexContent =
-        extractLatexFromResponse(fallbackResponseText);
-
-      console.log("Fallback model conversion successful");
-      return fallbackLatexContent;
-    }
-  } catch (error) {
-    console.error("Error in Gemini AI conversion:", error);
-    throw new Error("Failed to convert with Gemini AI");
-  }
-}
-
-function createGeminiPrompt(markdown: string, documentType: string): string {
+function createConversionPrompt(markdown: string, documentType: string): string {
   let prompt = "";
 
   const commonInstructions = `
@@ -220,6 +93,9 @@ function createGeminiPrompt(markdown: string, documentType: string): string {
   - The document structure will be handled automatically
   - DO NOT add English translations or explanations if the original is in Chinese
   - Keep the language exactly as it appears in the original image
+  - Copy every IMTEXMATH...END token exactly once and in order as plain text. Each token contains its own math delimiters. Do not wrap a token in math delimiters or a math environment.
+  - Retain visible source captions in place as ordinary text. Never invent a caption, title, or label. Do not generate \\caption commands.
+  - Use standard LaTeX and the amsmath, amssymb, mathtools, bm, booktabs, multirow, array, tabularx, longtable, multicol, xcolor, colortbl, siunitx and enumitem packages for math and tables.
   
   CRITICAL DOCUMENT STRUCTURE:
   - DO NOT use \\includegraphics or any image references in the LaTeX output
@@ -299,7 +175,7 @@ function createGeminiPrompt(markdown: string, documentType: string): string {
     4. Use horizontal rules appropriately (\\toprule, \\midrule, \\bottomrule)
     5. Handle multi-row and multi-column cells if present
     6. Ensure consistent formatting across all tables
-    7. Add captions if appropriate
+    7. Preserve empty cells, merged headers, units, signs and printed precision
     
     ${commonInstructions}
     
@@ -349,25 +225,8 @@ function extractLatexFromResponse(response: string): string {
   return response.trim();
 }
 
-function enhanceResumeLatex(latex: string): string {
-  let enhanced = cleanupResumeLatex(latex);
-
-  if (!enhanced.includes("\\begin{document}")) {
-    enhanced = applyResumeTemplate(enhanced);
-  } else {
-    const contentMatch = enhanced.match(
-      /\\begin\{document\}([\s\S]*)\\end\{document\}/
-    );
-    if (contentMatch && contentMatch[1]) {
-      enhanced = applyResumeTemplate(contentMatch[1]);
-    }
-  }
-
-  return enhanced;
-}
-
 function applyResumeTemplate(content: string): string {
-  return `\\documentclass[11pt,a4paper]{article}
+  return completePreamble(`\\documentclass[11pt,a4paper]{article}
 \\usepackage[utf8]{inputenc}
 \\usepackage[margin=0.75in]{geometry}
 \\usepackage{enumitem}
@@ -390,138 +249,19 @@ function applyResumeTemplate(content: string): string {
 
 ${content}
 
-\\end{document}`;
+\\end{document}`);
 }
 
-function cleanupResumeLatex(latex: string): string {
-  let cleaned = latex;
-
-  cleaned = cleaned.replace(
-    /^[\s\S]*?(\\documentclass|\\section|\\begin\{center\})/m,
-    "$1"
-  );
-
-  const unwantedCommands = [
-    "unicodehypercref",
-    "hyphenurl",
-    "article",
-    "xcolor",
-    "amsmath",
-    "amssymb",
-    "iftex",
-    "T1",
-    "fontenc",
-    "utf8",
-    "inputenc",
-    "textcomp",
-    "lmodern",
-    "npquote",
-    "microtype",
-    "protrusion",
-    "basicmath",
-    "parskip",
-    "bookmark",
-    "xurl",
-  ];
-
-  for (const cmd of unwantedCommands) {
-    cleaned = cleaned.replace(new RegExp(`\\\\${cmd}[^\n]*`, "g"), "");
-  }
-
-  cleaned = cleaned
-    .replace(/C\+\+/g, "C{\\texttt{++}}")
-    .replace(/\\begin\{itemize\}\s*\\item/g, "\\begin{itemize}\n  \\item")
-    .replace(/\\item\s*\\end\{itemize\}/g, "\\item\n\\end{itemize}")
-    .replace(/\\section\{([^}]+)\}\s*/g, "\\section{$1}\n");
-
-  return cleaned;
-}
-
-async function convertWithPandoc(markdown: string): Promise<string> {
-  const tempFilePath = join(tmpdir(), `temp_markdown_${Date.now()}.md`);
-
-  try {
-    await writeFile(tempFilePath, markdown);
-
-    return new Promise((resolve, reject) => {
-      const command = `pandoc ${tempFilePath} -f markdown -t latex --standalone`;
-
-      exec(command, async (error, stdout, stderr) => {
-        try {
-          await unlink(tempFilePath).catch(console.error);
-        } catch (unlinkError) {
-          console.warn("Failed to delete temp file:", unlinkError);
-        }
-
-        if (error) {
-          console.error("Pandoc conversion error:", error);
-          return reject("Failed to convert Markdown to LaTeX");
-        }
-
-        if (stderr) {
-          console.warn("Pandoc stderr:", stderr);
-        }
-
-        resolve(stdout);
+function convertWithPandoc(markdown: string): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const child = execFile("pandoc", ["-f", "markdown", "-t", "latex", "--standalone"],
+      { timeout: 5000, maxBuffer: 2 * 1024 * 1024 }, (error, stdout) => {
+        if (error || !stdout.trim()) reject(error || new Error("Pandoc returned empty output."));
+        else resolve(completePreamble(removeImageReferences(stdout)));
       });
-    });
-  } catch (error) {
-    console.error("Error in Pandoc conversion process:", error);
-    throw new Error("Pandoc conversion failed");
-  }
-}
-
-function enhanceMarkdownTables(markdown: string): string {
-  const lines = markdown.split("\n");
-  let inTable = false;
-  let tableStart = -1;
-  const tables = [];
-
-  for (let i = 0; i < lines.length; i++) {
-    const line = lines[i];
-
-    if (!inTable && line.trim().startsWith("|") && line.trim().endsWith("|")) {
-      inTable = true;
-      tableStart = i;
-    } else if (inTable && (!line.trim() || !line.includes("|"))) {
-      inTable = false;
-      tables.push({ start: tableStart, end: i - 1 });
-    }
-  }
-
-  if (inTable) {
-    tables.push({ start: tableStart, end: lines.length - 1 });
-  }
-
-  for (const table of tables) {
-    const hasHeaderSeparator =
-      lines[table.start + 1]?.includes("---") ||
-      lines[table.start + 1]?.includes("===");
-
-    if (!hasHeaderSeparator && table.end > table.start) {
-      const firstRow = lines[table.start];
-      const columnCount = (firstRow.match(/\|/g) || []).length - 1;
-
-      const headerSeparator = "|" + " --- |".repeat(columnCount);
-
-      lines.splice(table.start + 1, 0, headerSeparator);
-
-      table.end++;
-      for (let i = tables.indexOf(table) + 1; i < tables.length; i++) {
-        tables[i].start++;
-        tables[i].end++;
-      }
-    }
-  }
-
-  return lines.join("\n");
-}
-
-function enhanceMarkdownEquations(markdown: string): string {
-  let enhanced = markdown.replace(/\$([^\$\n]+)\$/g, "$$$1$$");
-  enhanced = enhanced.replace(/\$\$([^\$]+)\$\$/g, "\n\n$$\n$1\n$$\n\n");
-
-  return enhanced;
+    child.stdin?.on("error", reject);
+    child.stdin?.end(markdown);
+  });
 }
 
 function generateLatexDocument(
@@ -550,7 +290,9 @@ function generateLatexDocument(
 
   let preamble = `${documentClass}\n`;
   preamble += "\\usepackage[utf8]{inputenc}\n";
-  preamble += "\\usepackage{CJKutf8}\n";
+  const hasChinese = /[\u4e00-\u9fff]/.test(content);
+  if (hasChinese) preamble += "\\usepackage{CJKutf8}\n";
+  preamble += "\\usepackage{hyperref}\n";
   preamble += "\\usepackage{amsmath}\n";
   preamble += "\\usepackage{amsfonts}\n";
   preamble += "\\usepackage{amssymb}\n";
@@ -574,12 +316,8 @@ function generateLatexDocument(
     preamble += "\\usepackage{multicol}\n";
   }
 
-  return `${preamble}
+  return completePreamble(`${preamble}
 \\begin{document}
-\\begin{CJK}{UTF8}{gbsn}
-
-${content}
-
-\\end{CJK}
-\\end{document}`;
+${hasChinese ? "\\begin{CJK}{UTF8}{gbsn}\n" : ""}${content}${hasChinese ? "\n\\end{CJK}" : ""}
+\\end{document}`);
 }

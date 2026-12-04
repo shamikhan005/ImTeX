@@ -1,0 +1,19 @@
+{
+  "status": 200,
+  "elapsedMs": 609,
+  "response": {
+    "latexDocument": "\\documentclass{article}\n\\usepackage[utf8]{inputenc}\n\\usepackage{hyperref}\n\\usepackage{amsmath}\n\\usepackage{amsfonts}\n\\usepackage{amssymb}\n\\usepackage{geometry}\n\\geometry{margin=1in}\n\n\\begin{document}\n$$g(x) = \\begin{cases} -x^2 & x < 0 \\ x + 1 & x \\ge 0 \\end{cases}$$\n\\end{document}",
+    "structureMetadata": {
+      "hasTables": false,
+      "hasEquations": true,
+      "hasLists": false,
+      "layout": "simple",
+      "documentType": "equation"
+    },
+    "documentType": "equation",
+    "processingDetails": {
+      "documentTypeHint": "auto",
+      "processingTime": "2026-12-04T10:06:01.277Z"
+    }
+  }
+}

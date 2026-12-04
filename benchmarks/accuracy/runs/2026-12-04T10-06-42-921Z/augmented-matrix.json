@@ -1,0 +1,19 @@
+{
+  "status": 200,
+  "elapsedMs": 748,
+  "response": {
+    "latexDocument": "\\documentclass{article}\n\\usepackage[utf8]{inputenc}\n\\usepackage{hyperref}\n\\usepackage{amsmath}\n\\usepackage{amsfonts}\n\\usepackage{amssymb}\n\\usepackage{geometry}\n\\geometry{margin=1in}\n\n\\begin{document}\n\\[\n\\left[\\begin{array}{ccc|c}\n1 & 0 & -2 & 3 \\\\\n0 & 1 & 4 & -1 \\\\\n0 & 0 & 0 & 0\n\\end{array}\\right]\n\\]\n\\end{document}",
+    "structureMetadata": {
+      "hasTables": false,
+      "hasEquations": true,
+      "hasLists": false,
+      "layout": "simple",
+      "documentType": "equation"
+    },
+    "documentType": "equation",
+    "processingDetails": {
+      "documentTypeHint": "auto",
+      "processingTime": "2026-12-04T10:08:15.674Z"
+    }
+  }
+}
