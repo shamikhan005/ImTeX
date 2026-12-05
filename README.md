@@ -23,7 +23,7 @@ The frontend uses Next.js, React, TypeScript, and Tailwind CSS.
 
 ### prerequisites
 
-- node.js (v18 or higher)
+- Node.js 20.9 or higher
 - npm or yarn
 - Pandoc (optional for local Markdown-to-LaTeX conversion)
 - A GroqCloud Free plan API key. ImTeX uses `qwen/qwen3.8-27b` for image transcription and model-based LaTeX formatting. A conversion normally uses one or two requests. If Groq rejects the estimated OCR output as too large for the account's per-minute allowance, ImTeX retries once with a smaller token budget and reasoning disabled. [Create a key](https://console.groq.com/keys) · [Groq limits](https://console.groq.com/docs/rate-limits) · [Groq API settings](https://console.groq.com/docs/api-reference)

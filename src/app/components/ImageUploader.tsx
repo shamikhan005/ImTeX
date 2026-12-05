@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import axios from "axios";
 import { Icon } from "./Icon";
 import { imageTypes, maxImageBytes } from "../lib/ocr/image";
 
@@ -55,11 +54,8 @@ export default function ImageUploader() {
   }
 
   useEffect(() => {
-    if (!file) { setPreview(""); return; }
-    const url = URL.createObjectURL(file);
-    setPreview(url);
-    return () => URL.revokeObjectURL(url);
-  }, [file]);
+    if (preview) return () => URL.revokeObjectURL(preview);
+  }, [preview]);
 
   useEffect(() => {
     if (!copied) return;
@@ -78,6 +74,7 @@ export default function ImageUploader() {
       return;
     }
     setFile(next);
+    setPreview(next ? URL.createObjectURL(next) : "");
     setDemo(false);
     setResult(null);
     setError("");
@@ -97,11 +94,17 @@ export default function ImageUploader() {
     data.append("image", file);
     data.append("documentType", type);
     try {
-      const response = await axios.post<ConversionResult>("/api/convert", data);
-      setResult(response.data);
+      const response = await fetch("/api/convert", { method: "POST", body: data });
+      if (!response.ok) {
+        const problem = await response.json().catch(() => null);
+        setError(typeof problem?.error === "string" ? problem.error : "Conversion failed. Please try again.");
+        return;
+      }
+      const converted: ConversionResult = await response.json();
+      setResult(converted);
       resetEditor();
-    } catch (e) {
-      setError(axios.isAxiosError(e) && e.response?.data?.error || "Conversion failed. Please try again.");
+    } catch {
+      setError("Conversion failed. Please try again.");
     } finally {
       setBusy(false);
     }
