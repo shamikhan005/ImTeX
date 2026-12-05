@@ -71,3 +71,9 @@ Select **Try an example** to explore the built-in quadratic formula shown above.
 2. Leave **Auto-detect** selected or choose a document type, then select **Convert to LaTeX**.
 3. Compare the output with the image. To correct a symbol, select **Edit**, change the LaTeX, and select **Done** to return to the highlighted view. Edits stay in the browser for the current result.
 4. Use **Copy** or **Download** to export the current text, including your edits. Expand **Conversion details** to inspect the document type and detected structure.
+
+## License
+
+ImTeX’s source code is licensed under the [MIT License](LICENSE).
+
+Two benchmark images, [reciprocal.png](benchmarks/accuracy/images/reciprocal.png) and [nested-fraction.png](benchmarks/accuracy/images/nested-fraction.png), are licensed separately under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). They were rendered from handwriting samples in Google LLC’s MathWriting dataset. See the [benchmark attribution](benchmarks/accuracy/README.md) for credits and source details.
